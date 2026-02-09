@@ -21,4 +21,8 @@ class TeamMembership < ApplicationRecord
   def viewer?
     role == 'viewer'
   end
+
+  def can_approve?
+    admin? || approver?
+  end
 end
