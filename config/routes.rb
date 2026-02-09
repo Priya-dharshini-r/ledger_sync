@@ -6,7 +6,16 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
   post '/signup', to: 'auth#signup'
   post '/login', to: 'auth#login'
-  resources :teams, only: %i[create index]
+  
+  resources :teams, only: %i[create index] do
+    resources :expenses, only: %i[index show create update] do
+      member do
+        post :submit
+        post :approve
+        post :reject
+      end
+    end
+  end
 
   # Defines the root path route ("/")
   # root "posts#index"

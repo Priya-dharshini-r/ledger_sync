@@ -10,7 +10,23 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_09_172909) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_09_174617) do
+  create_table "expenses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.decimal "amount", precision: 10
+    t.datetime "approved_at"
+    t.string "category"
+    t.datetime "created_at", null: false
+    t.bigint "creator_id"
+    t.string "description"
+    t.date "expense_date"
+    t.datetime "reimbursed_at"
+    t.string "status"
+    t.datetime "submitted_at"
+    t.bigint "team_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["team_id"], name: "index_expenses_on_team_id"
+  end
+
   create_table "team_memberships", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "role", null: false
@@ -36,6 +52,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_09_172909) do
     t.datetime "updated_at", null: false
   end
 
+  add_foreign_key "expenses", "teams"
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
 end

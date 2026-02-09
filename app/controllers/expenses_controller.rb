@@ -1,0 +1,76 @@
+class ExpensesController < ApplicationController
+  before_action :set_team
+  before_action :set_expense, only: %i[show update submit approve reject]
+
+  # GET /teams/:team_id/expenses
+  def index
+    render json: @team.expenses
+  end
+
+  # GET /teams/:team_id/expenses/:id
+  def show
+    render json: @expense
+  end
+
+  # POST /teams/:team_id/expenses
+  def create
+    expense = @team.expenses.create!(
+      expense_params.merge(
+        creator: current_user
+      )
+    )
+
+    render json: expense, status: :created
+  end
+
+  # PUT /teams/:team_id/expenses/:id
+  def update
+    unless @expense.editable?
+      return render json: { error: 'Only draft expenses can be updated' },
+                    status: :unprocessable_entity
+    end
+
+    @expense.update!(expense_params)
+    render json: @expense
+  end
+
+  # POST /teams/:team_id/expenses/:id/submit
+  def submit
+    @expense.submit!(actor: current_user)
+    render json: @expense
+  end
+
+  # POST /teams/:team_id/expenses/:id/approve
+  def approve
+    @expense.approve!(actor: current_user)
+    render json: @expense
+  end
+
+  # POST /teams/:team_id/expenses/:id/reject
+  def reject
+    @expense.reject!(
+      actor: current_user,
+      reason: params[:reason]
+    )
+    render json: @expense
+  end
+
+  private
+
+  def set_team
+    @team = current_user.teams.find(params[:team_id])
+  end
+
+  def set_expense
+    @expense = @team.expenses.find(params[:id])
+  end
+
+  def expense_params
+    params.permit(
+      :amount,
+      :description,
+      :expense_date,
+      :category
+    )
+  end
+end
