@@ -3,6 +3,11 @@ Ledger Sync
 
 Rails API for team expense management with JWT auth, approval workflows, CSV-style imports, audit logs, and real-time updates via Action Cable.
 
+### Class Diagram Association
+
+<img width="688" height="861" alt="Screenshot 2026-02-10 at 8 06 25 PM" src="https://github.com/user-attachments/assets/2e79fea1-f6db-45d3-baae-5274265ae238" />
+
+
 ### Features
 
 - **Team-based expenses**: Create teams and manage expenses scoped to each team.
