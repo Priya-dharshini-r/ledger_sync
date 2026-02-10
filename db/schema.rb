@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_09_175939) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_10_041835) do
   create_table "approvals", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.datetime "acted_at"
     t.datetime "created_at", null: false
@@ -21,6 +21,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_09_175939) do
     t.bigint "user_id", null: false
     t.index ["expense_id"], name: "index_approvals_on_expense_id"
     t.index ["user_id"], name: "index_approvals_on_user_id"
+  end
+
+  create_table "audit_logs", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
+    t.string "action"
+    t.bigint "auditable_id", null: false
+    t.string "auditable_type", null: false
+    t.datetime "created_at", null: false
+    t.json "metadata"
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.index ["auditable_type", "auditable_id"], name: "index_audit_logs_on_auditable"
+    t.index ["user_id"], name: "index_audit_logs_on_user_id"
   end
 
   create_table "expenses", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
@@ -66,6 +78,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_09_175939) do
 
   add_foreign_key "approvals", "expenses"
   add_foreign_key "approvals", "users"
+  add_foreign_key "audit_logs", "users"
   add_foreign_key "expenses", "teams"
   add_foreign_key "team_memberships", "teams"
   add_foreign_key "team_memberships", "users"
