@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_02_10_041835) do
+ActiveRecord::Schema[8.1].define(version: 2026_02_10_061559) do
   create_table "approvals", charset: "utf8mb4", collation: "utf8mb4_0900_ai_ci", force: :cascade do |t|
     t.datetime "acted_at"
     t.datetime "created_at", null: false
@@ -43,6 +43,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_02_10_041835) do
     t.bigint "creator_id"
     t.string "description"
     t.date "expense_date"
+    t.integer "lock_version", default: 0, null: false
     t.datetime "reimbursed_at"
     t.string "status"
     t.datetime "submitted_at"
