@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   post '/login', to: 'auth#login'
   
   resources :teams, only: %i[create index] do
+    resources :imports, only: [:create]
     resources :expenses, only: %i[index show create update] do
       member do
         post :submit
