@@ -1,7 +1,6 @@
-# app/models/expense.rb
 class Expense < ApplicationRecord
   belongs_to :team
-  belongs_to :creator, class_name: 'User'
+  belongs_to :creator, class_name: "User"
 
   has_many :approvals, dependent: :destroy
   has_many :audit_logs, as: :auditable, dependent: :destroy
@@ -31,10 +30,10 @@ class Expense < ApplicationRecord
 
   before_validation :set_default_status, on: :create
 
-  scope :drafts, -> { where(status: 'draft') }
-  scope :submitted, -> { where(status: 'submitted') }
-  scope :approved, -> { where(status: 'approved') }
-  scope :pending_review, -> { where(status: 'pending_review') }
+  scope :drafts, -> { where(status: "draft") }
+  scope :submitted, -> { where(status: "submitted") }
+  scope :approved, -> { where(status: "approved") }
+  scope :pending_review, -> { where(status: "pending_review") }
 
   after_create_commit -> {
     RealtimeService.expense_updated(self, event: "expense_created")
@@ -45,10 +44,10 @@ class Expense < ApplicationRecord
   }
 
   def submit!(actor:)
-    ensure_status!('draft')
+    ensure_status!("draft")
 
     update!(
-      status: 'submitted',
+      status: "submitted",
       submitted_at: Time.current
     )
 
@@ -56,17 +55,18 @@ class Expense < ApplicationRecord
   end
 
   def approve!(actor:)
-    ensure_status!('submitted')
+    ensure_status!("submitted")
+    prevent_self_approval!(actor)
 
     transaction do
       update!(
-        status: 'approved',
+        status: "approved",
         approved_at: Time.current
       )
 
       approvals.create!(
         user: actor,
-        status: 'approved',
+        status: "approved",
         acted_at: Time.current
       )
     end
@@ -75,14 +75,15 @@ class Expense < ApplicationRecord
   end
 
   def reject!(actor:, reason: nil)
-    ensure_status!('submitted')
+    ensure_status!("submitted")
+    prevent_self_approval!(actor)
 
     transaction do
-      update!(status: 'rejected')
+      update!(status: "rejected")
 
       approvals.create!(
         user: actor,
-        status: 'rejected',
+        status: "rejected",
         reason: reason,
         acted_at: Time.current
       )
@@ -92,10 +93,10 @@ class Expense < ApplicationRecord
   end
 
   def reimburse!(actor:)
-    ensure_status!('approved')
+    ensure_status!("approved")
 
     update!(
-      status: 'reimbursed',
+      status: "reimbursed",
       reimbursed_at: Time.current
     )
 
@@ -103,13 +104,13 @@ class Expense < ApplicationRecord
   end
 
   def editable?
-    status == 'draft'
+    status == "draft"
   end
 
   private
 
   def set_default_status
-    self.status ||= 'draft'
+    self.status ||= "draft"
   end
 
   def ensure_status!(expected)
@@ -117,6 +118,13 @@ class Expense < ApplicationRecord
 
     raise InvalidTransitionError,
           "Invalid transition from #{status} (expected #{expected})"
+  end
+
+  def prevent_self_approval!(actor)
+    return unless creator_id == actor.id
+
+    raise InvalidTransitionError,
+          "You cannot approve or reject your own expense"
   end
 
   def audit!(action, actor, metadata = {})
