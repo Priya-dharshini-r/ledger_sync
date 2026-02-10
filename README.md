@@ -150,52 +150,9 @@ Commonly used configuration:
 
 ---
 
-### Code Quality & Security
-
-The `bin/ci` script runs several checks:
-
-- **RuboCop** via `rubocop-rails-omakase`
-- **Brakeman** for security scanning
-- **bundler-audit** for vulnerable gems
-
-You can run these locally with:
-
-```bash
-bin/ci
-```
-
-There is currently no Rails test suite configured (`rails/test_unit/railtie` is commented and there is no `test/` directory).
-
----
-
 ### Background & Recurring Jobs
 
 - **Imports**: `ImportExpensesJob` processes expense imports for a team.
 - **Recurring cleanup**: `config/recurring.yml` defines an hourly cleanup job that prunes finished Solid Queue jobs.
 
----
-
-### Deployment
-
-This app is set up for containerized deployment with **Docker + Kamal**:
-
-- Kamal configuration lives under `config/deploy.yml`.
-- Kamal helper scripts are available under `bin/kamal` (e.g. `bin/kamal console`, `bin/kamal shell`, `bin/kamal logs`, `bin/kamal dbc`).
-- Secrets for deployment are managed in `.kamal/secrets`.
-
-Refer to Kamal’s documentation and the existing config for environment-specific details.
-
----
-
-### Contributing
-
-- Open issues or feature requests before large changes.
-- Keep RuboCop clean and ensure `bin/ci` passes.
-- Prefer small, focused pull requests with clear descriptions.
-
----
-
-### License
-
-Specify your license here (e.g., MIT) if applicable.
 
