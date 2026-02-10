@@ -4,6 +4,7 @@ class Expense < ApplicationRecord
   belongs_to :creator, class_name: 'User'
 
   has_many :approvals, dependent: :destroy
+  has_many :audit_logs, as: :auditable, dependent: :destroy
 
   STATUSES = %w[
     draft
@@ -115,7 +116,10 @@ class Expense < ApplicationRecord
       user: actor,
       record: self,
       action: action,
-      metadata: metadata
+      metadata: metadata.merge(
+        status: status,
+        amount: amount
+      )
     )
   end
 end

@@ -1,7 +1,7 @@
 class ExpensesController < ApplicationController
   before_action :set_team
-  before_action :set_expense, only: %i[show update submit approve reject]
-
+  before_action :set_expense, only: %i[show update submit approve reject  audit_trail]
+  
   # GET /teams/:team_id/expenses
   def index
     render json: @team.expenses
@@ -56,6 +56,22 @@ class ExpensesController < ApplicationController
       reason: params[:reason]
     )
     render json: @expense
+  end
+
+  # GET /teams/:team_id/expenses/:id/audit_trail
+  def audit_trail
+    logs = @expense.audit_logs
+                  .includes(:user)
+                  .order(created_at: :asc)
+
+    render json: logs.map { |log|
+      {
+        action: log.action,
+        user: log.user.email,
+        metadata: log.metadata,
+        timestamp: log.created_at
+      }
+    }
   end
 
   private
