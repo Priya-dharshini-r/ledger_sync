@@ -42,12 +42,15 @@ class ExpensesController < ApplicationController
 
   # POST /teams/:team_id/expenses/:id/approve
   def approve
+    authorize_approval!
     @expense.approve!(actor: current_user)
     render json: @expense
   end
 
   # POST /teams/:team_id/expenses/:id/reject
   def reject
+    authorize_approval!
+    
     @expense.reject!(
       actor: current_user,
       reason: params[:reason]
@@ -72,5 +75,16 @@ class ExpensesController < ApplicationController
       :expense_date,
       :category
     )
+  end
+
+  def authorize_approval!
+    membership = TeamMembership.find_by(
+        user: current_user,
+        team: @team
+    )
+    unless membership&.can_approve?
+        render json: { error: 'Not authorized to approve expenses' },
+            status: :forbidden
+    end
   end
 end
