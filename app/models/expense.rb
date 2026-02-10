@@ -36,6 +36,14 @@ class Expense < ApplicationRecord
   scope :approved, -> { where(status: 'approved') }
   scope :pending_review, -> { where(status: 'pending_review') }
 
+  after_create_commit -> {
+    RealtimeService.expense_updated(self, event: "expense_created")
+  }
+
+  after_update_commit -> {
+    RealtimeService.expense_updated(self, event: "expense_updated")
+  }
+
   def submit!(actor:)
     ensure_status!('draft')
 
