@@ -3,6 +3,13 @@ class ApplicationController < ActionController::API
 
     attr_reader :current_user
     
+    rescue_from ActiveRecord::StaleObjectError do
+        render json: {
+        error: 'Conflict detected',
+        message: 'This record was modified by another user. Please refresh and try again.'
+        }, status: :conflict
+    end
+    
     private
     
     def authenticate_request

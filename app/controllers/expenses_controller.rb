@@ -89,7 +89,8 @@ class ExpensesController < ApplicationController
       :amount,
       :description,
       :expense_date,
-      :category
+      :category,
+      :lock_version
     )
   end
 
